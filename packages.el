@@ -207,6 +207,16 @@
 ; -- Yaml
 (package! yaml-mode)
 
+; -- Markdown
+; ; DISABLED because the one that ships with doom is dog slow, and the default one
+; ; keeps making things bounce as I navigate the document. That's probably a bad
+; ; interaction with my theme or something but I don't feel like fighting it any more.
+; (package! markdown-mode)
+; (package! markdown-toc)
+; (package! edit-indirect )
+; (package! evil-markdown :recipe (:host github :repo "Somelauw/evil-markdown") )
+
+
 ; -- Org-Mode
 ; newer version of org mode broke searching in folder sections
 ; Please revisit this ticket and see if it's changed
