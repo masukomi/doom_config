@@ -171,7 +171,8 @@ current buffer's, reload dir-locals."
 (defvar masukomi/prose-theme 'poet
   "Theme to use when the current buffer is one of `masukomi/prose-modes'.")
 
-(defvar masukomi/prose-modes '(org-mode markdown-mode)
+;; (defvar masukomi/prose-modes '(org-mode markdown-mode)
+(defvar masukomi/prose-modes '(org-mode)
   "Major modes that should be displayed with `masukomi/prose-theme'.
 Derived modes count, so e.g. gfm-mode counts as markdown-mode.")
 
@@ -1329,6 +1330,10 @@ See options: `dired-hide-details-hide-symlink-targets',
   )
 (setq web-mode-engines-alist '(("elixir" . "\\.ex\\'")))
 
+(with-eval-after-load 'polymode-compat
+  (advice-remove 'font-lock-extend-region-multiline
+                 #'pm-check-for-real-change-in-extend-multiline))
+
 (use-package reformatter
   :config
   ; Adds a reformatter configuration called "+elixir-format"
@@ -1433,15 +1438,3 @@ See options: `dired-hide-details-hide-symlink-targets',
 ;;revert windows on exit - needs winner mode
 (winner-mode)
 (add-hook 'ediff-after-quit-hook-internal 'winner-undo)
-
-(use-package! claude-code-ide
-  :config
-  (load "claude-mods")
-  (setq claude-code-ide-terminal-backend 'eat))
-
-(map! (:prefix ("C-c e c" . "claude-code-ide")
-       :desc "Send prompt"                   "p" #'claude-code-ide-send-prompt
-       :desc "Send region"                   "r" #'masu/claude-code-send-region
-       :desc "Send region with prompt"       "R" #'masu/claude-code-send-region-with-prompt
-       :desc "Send region to instance"       "I" #'masu/claude-code-send-region-select-instance
-       :desc "Send with context to instance" "X" #'masu/claude-code-send-command-with-context-select-instance))

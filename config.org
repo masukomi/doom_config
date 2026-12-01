@@ -51,7 +51,6 @@ At the time of writing this consists of
 
 - =eruby-mode.el=
 - =flycheck-standardrb.el=
-- =claude-mods.el=
 - =masu-emojis.el=
 - =maybe-insert-org-entity.el=
 - =org-emphasis-marker-face.el=
@@ -576,7 +575,8 @@ The tradeoffs of this approach:
 (defvar masukomi/prose-theme 'poet
   "Theme to use when the current buffer is one of `masukomi/prose-modes'.")
 
-(defvar masukomi/prose-modes '(org-mode markdown-mode)
+;; (defvar masukomi/prose-modes '(org-mode markdown-mode)
+(defvar masukomi/prose-modes '(org-mode)
   "Major modes that should be displayed with `masukomi/prose-theme'.
 Derived modes count, so e.g. gfm-mode counts as markdown-mode.")
 
@@ -2932,6 +2932,18 @@ Assumes web-mode and elixir-mode are already set up
 (setq web-mode-engines-alist '(("elixir" . "\\.ex\\'")))
 #+end_src
 
+Loading polymode puts a /global/ advice on ~font-lock-extend-region-multiline~ called ~pm-check-for-real-change-in-extend-multiline~. It affects every buffer, not just polymode ones, and it's buggy: it only reports a change when /both/ ends of the region moved. When only the start moves, font-lock never gets told to re-extend to the beginning of the line, so a fontification pass can begin in the middle of a line.
+
+In Org buffers that showed up as emphasis at the end of a paragraph (e.g. ~/"some thought"/~) randomly losing its italics, because Org needs to see the character /before/ the opening marker.
+
+The advice was there to guard against an infinite loop at ~point-max~. Emacs 31's own version of the function already has that guard, so the advice just gets removed.
+
+#+begin_src elisp :tangle config.el
+(with-eval-after-load 'polymode-compat
+  (advice-remove 'font-lock-extend-region-multiline
+                 #'pm-check-for-real-change-in-extend-multiline))
+#+end_src
+
 I'm using ~reformatter~ to auto-format Elixir code. You can find out more details about that & other tips for Elixir development in Emacs [[https://medium.com/@victor.nascimento/elixir-development-on-emacs-9f6776265e4d][in this helpful blog post]] by Victor Nascimento.
 
 #+begin_src elisp :tangle config.el
@@ -3121,22 +3133,6 @@ Full disclaimer, I set this up, but I never use ediff because [[https://kaleidos
 #+end_src
 
 ** Agentic Systems
-*** Claude Code IDE
-
-#+begin_src elisp
-(use-package! claude-code-ide
-  :config
-  (load "claude-mods")
-  (setq claude-code-ide-terminal-backend 'eat))
-
-(map! (:prefix ("C-c e c" . "claude-code-ide")
-       :desc "Send prompt"                   "p" #'claude-code-ide-send-prompt
-       :desc "Send region"                   "r" #'masu/claude-code-send-region
-       :desc "Send region with prompt"       "R" #'masu/claude-code-send-region-with-prompt
-       :desc "Send region to instance"       "I" #'masu/claude-code-send-region-select-instance
-       :desc "Send with context to instance" "X" #'masu/claude-code-send-command-with-context-select-instance))
-#+end_src
-
 *** Agent-shell
 This was… problematic to use with Claude because it didn't support the slash commands and I don't think I could figure out how to switch modes and… yeah. Disabled it for now.
 
