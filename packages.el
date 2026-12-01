@@ -265,16 +265,6 @@
 
 ; UTILITIES
 
-; nice integration for claude-code
-; usage documented in README
-; https://github.com/manzaltu/claude-code-ide.el#usage
-(package! claude-code-ide
-        :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
-; Emulate A Terminal, in a region, in a buffer and in Eshell
-; only installed to support claude-code-idea package (above)
-; https://codeberg.org/akib/emacs-eat
-(package! eat)
-
 ; agent-shell
 ; https://github.com/xenodium/agent-shell
 ;; (package! shell-maker)
